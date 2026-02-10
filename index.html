@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro - Dário Gabriel</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #0A1929 0%, #06B6D4 100%);
+            min-height: 100vh;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0A1929;
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: #1E3A8A;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0A1929;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #06B6D4;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: #1E3A8A;
+        }
+
+        .error-message {
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #06B6D4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #0891B2;
+        }
+
+        .main-app {
+            display: none;
+        }
+
+        .main-app.active {
+            display: block;
+        }
+
+        .header {
+            background: #0A1929;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #06B6D4;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 4px 0;
+            letter-spacing: 3px;
+            text-align: center;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #06B6D4;
+            margin: 0;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .period-selector {
+            background: #1E3A8A;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .period-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .period-icon {
+            color: #06B6D4;
+        }
+
+        .period-select {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            background: white;
+            color: #0A1929;
+        }
+
+        .period-display {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-left: 16px;
+        }
+
+        .navigation {
+            background: #1E3A8A;
+            border-bottom: 2px solid #06B6D4;
+            overflow-x: auto;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 4px;
+            padding: 0 24px;
+        }
+
+        .nav-button {
+            padding: 14px 24px;
+            background: transparent;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+            white-space: nowrap;
+        }
+
+        .nav-button:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+
+        .nav-button.active {
+            background: #06B6D4;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 14px;
+            color: #0A1929;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-title {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            color: #0A1929;
+            font-weight: 600;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .btn-add {
+            padding: 12px 32px;
+            background: #06B6D4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: #0891B2;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0A1929;
+            border-bottom: 2px solid #06B6D4;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #000000;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .btn-delete {
+            padding: 6px 12px;
+            background: #EF4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-receita {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-despesa {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6B7280;
+        }
+
+        .economia-total {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            text-align: center;
+            border: 3px solid #8B5CF6;
+        }
+
+        .economia-total h2 {
+            margin: 16px 0 0 0;
+            font-size: 18px;
+            color: #0A1929;
+        }
+
+        .economia-total .value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #8B5CF6;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1 class="login-title">CONTROLE FINANCEIRO</h1>
+                <p class="login-subtitle">Dário Gabriel</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Login</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="Digite seu login" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Senha</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Digite sua senha" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="loginError" class="error-message hidden"></div>
+                
+                <button type="submit" class="btn-primary">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Aplicação Principal -->
+    <div id="mainApp" class="main-app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">CONTROLE FINANCEIRO</h1>
+                <p class="header-subtitle">Dário Gabriel</p>
+            </div>
+        </header>
+
+        <!-- Seletor de Período -->
+        <div class="period-selector">
+            <div class="period-content">
+                <span class="period-icon">📅</span>
+                
+                <select id="monthSelect" class="period-select">
+                    <option value="0">Janeiro</option>
+                    <option value="1">Fevereiro</option>
+                    <option value="2">Março</option>
+                    <option value="3">Abril</option>
+                    <option value="4">Maio</option>
+                    <option value="5">Junho</option>
+                    <option value="6">Julho</option>
+                    <option value="7">Agosto</option>
+                    <option value="8">Setembro</option>
+                    <option value="9">Outubro</option>
+                    <option value="10">Novembro</option>
+                    <option value="11">Dezembro</option>
+                </select>
+                
+                <select id="yearSelect" class="period-select"></select>
+                
+                <div class="period-display" id="periodDisplay"></div>
+            </div>
+        </div>
+
+        <!-- Navegação -->
+        <nav class="navigation">
+            <div class="nav-content">
+                <button class="nav-button active" onclick="changeTab('dashboard')">📊 Dashboard</button>
+                <button class="nav-button" onclick="changeTab('receitas')">💰 Receitas</button>
+                <button class="nav-button" onclick="changeTab('despesas')">💳 Despesas</button>
+                <button class="nav-button" onclick="changeTab('historico')">📋 Histórico</button>
+                <button class="nav-button" onclick="changeTab('dividas')">⚠️ Dívidas</button>
+                <button class="nav-button" onclick="changeTab('economia')">🐷 Economia</button>
+            </div>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <div class="main-content">
+            <!-- Dashboard -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="cards-grid">
+                    <div class="card" style="border: 2px solid #10B981;">
+                        <div class="card-header">
+                            <span style="color: #10B981;">📈</span>
+                            <h3 class="card-title">Total Receitas</h3>
+                        </div>
+                        <div class="card-value" style="color: #10B981;" id="totalReceitas">R$ 0,00</div>
+                    </div>
+
+                    <div class="card" style="border: 2px solid #EF4444;">
+                        <div class="card-header">
+                            <span style="color: #EF4444;">📉</span>
+                            <h3 class="card-title">Total Despesas</h3>
+                        </div>
+                        <div class="card-value" style="color: #EF4444;" id="totalDespesas">R$ 0,00</div>
+                    </div>
+
+                    <div class="card" id="saldoCard" style="border: 2px solid #06B6D4;">
+                        <div class="card-header">
+                            <span style="color: #06B6D4;">💵</span>
+                            <h3 class="card-title">Saldo Disponível</h3>
+                        </div>
+                        <div class="card-value" style="color: #06B6D4;" id="saldoDisponivel">R$ 0,00</div>
+                    </div>
+
+                    <div class="card" style="border: 2px solid #8B5CF6;">
+                        <div class="card-header">
+                            <span style="color: #8B5CF6;">🐷</span>
+                            <h3 class="card-title">Total Economizado</h3>
+                        </div>
+                        <div class="card-value" style="color: #8B5CF6;" id="totalEconomia">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Visão Geral do Mês</h3>
+                        <canvas id="chartBarras"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3 class="chart-title">Despesas por Categoria</h3>
+                        <canvas id="chartPizza"></canvas>
+                    </div>
+
+                    <div class="chart-card full-width">
+                        <h3 class="chart-title">Evolução Anual</h3>
+                        <canvas id="chartLinha"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receitas -->
+            <div id="tab-receitas" class="tab-content">
+                <div class="form-card">
+                    <h3 class="chart-title">Adicionar Nova Receita</h3>
+                    <form id="formReceita">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Data</label>
+                                <input type="date" id="receitaData" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" id="receitaDescricao" class="form-input" placeholder="Ex: Salário" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fonte</label>
+                                <input type="text" id="receitaFonte" class="form-input" placeholder="Ex: Empresa XYZ">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor (R$)</label>
+                                <input type="number" step="0.01" id="receitaValor" class="form-input" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-add">➕ Adicionar Receita</button>
+                    </form>
+                </div>
+
+                <div class="table-card">
+                    <h3 class="chart-title">Receitas do Período</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Fonte</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaReceitas"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Despesas -->
+            <div id="tab-despesas" class="tab-content">
+                <div class="form-card">
+                    <h3 class="chart-title">Adicionar Nova Despesa</h3>
+                    <form id="formDespesa">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Data</label>
+                                <input type="date" id="despesaData" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" id="despesaDescricao" class="form-input" placeholder="Ex: Conta de luz" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Categoria</label>
+                                <select id="despesaCategoria" class="form-input">
+                                    <option value="Alimentação">Alimentação</option>
+                                    <option value="Transporte">Transporte</option>
+                                    <option value="Moradia">Moradia</option>
+                                    <option value="Saúde">Saúde</option>
+                                    <option value="Educação">Educação</option>
+                                    <option value="Lazer">Lazer</option>
+                                    <option value="Vestuário">Vestuário</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor (R$)</label>
+                                <input type="number" step="0.01" id="despesaValor" class="form-input" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-add">➕ Adicionar Despesa</button>
+                    </form>
+                </div>
+
+                <div class="table-card">
+                    <h3 class="chart-title">Despesas do Período</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDespesas"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Histórico -->
+            <div id="tab-historico" class="tab-content">
+                <div class="table-card">
+                    <h3 class="chart-title">Histórico Financeiro</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                                <th>Categoria/Fonte</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaHistorico"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dívidas -->
+            <div id="tab-dividas" class="tab-content">
+                <div class="form-card">
+                    <h3 class="chart-title">Adicionar Nova Dívida</h3>
+                    <form id="formDivida">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" id="dividaDescricao" class="form-input" placeholder="Ex: Cartão de crédito" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor Total (R$)</label>
+                                <input type="number" step="0.01" id="dividaValorTotal" class="form-input" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Parcelas</label>
+                                <input type="number" id="dividaParcelas" class="form-input" placeholder="12">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor Pago (R$)</label>
+                                <input type="number" step="0.01" id="dividaValorPago" class="form-input" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Data de Início</label>
+                                <input type="date" id="dividaDataInicio" class="form-input">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-add">➕ Adicionar Dívida</button>
+                    </form>
+                </div>
+
+                <div class="table-card">
+                    <h3 class="chart-title">Dívidas Cadastradas</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Valor Total</th>
+                                <th>Parcelas</th>
+                                <th>Valor Pago</th>
+                                <th>Valor Restante</th>
+                                <th>Data Início</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDividas"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Economia -->
+            <div id="tab-economia" class="tab-content">
+                <div class="economia-total">
+                    <span style="font-size: 48px;">🐷</span>
+                    <h2>Total Economizado</h2>
+                    <div class="value" id="totalEconomiaGrande">R$ 0,00</div>
+                </div>
+
+                <div class="form-card">
+                    <h3 class="chart-title">Adicionar à Economia</h3>
+                    <form id="formEconomia">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Data</label>
+                                <input type="date" id="economiaData" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" id="economiaDescricao" class="form-input" placeholder="Ex: Poupança mensal" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor (R$)</label>
+                                <input type="number" step="0.01" id="economiaValor" class="form-input" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-add">➕ Adicionar Economia</button>
+                    </form>
+                </div>
+
+                <div class="chart-card full-width" id="chartEconomiaContainer" style="display: none;">
+                    <h3 class="chart-title">Evolução da Economia</h3>
+                    <canvas id="chartEconomia"></canvas>
+                </div>
+
+                <div class="table-card">
+                    <h3 class="chart-title">Histórico de Economia</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaEconomia"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado da aplicação
+        let currentYear = 2025;
+        let currentMonth = 0;
+        let receitas = JSON.parse(localStorage.getItem('receitas')) || [];
+        let despesas = JSON.parse(localStorage.getItem('despesas')) || [];
+        let dividas = JSON.parse(localStorage.getItem('dividas')) || [];
+        let economia = JSON.parse(localStorage.getItem('economia')) || [];
+
+        // Gráficos
+        let chartBarras, chartPizza, chartLinha, chartEconomia;
+
+        // Meses
+        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Popular anos
+            const yearSelect = document.getElementById('yearSelect');
+            for (let year = 2025; year <= 2035; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+
+            // Configurar data atual
+            const today = new Date();
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth();
+            
+            document.getElementById('monthSelect').value = currentMonth;
+            document.getElementById('yearSelect').value = currentYear;
+
+            // Configurar datas padrão nos formulários
+            updateFormDates();
+            updatePeriodDisplay();
+
+            // Event listeners
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('monthSelect').addEventListener('change', handlePeriodChange);
+            document.getElementById('yearSelect').addEventListener('change', handlePeriodChange);
+            
+            document.getElementById('formReceita').addEventListener('submit', handleAddReceita);
+            document.getElementById('formDespesa').addEventListener('submit', handleAddDespesa);
+            document.getElementById('formDivida').addEventListener('submit', handleAddDivida);
+            document.getElementById('formEconomia').addEventListener('submit', handleAddEconomia);
+
+            // Atualizar dashboard
+            updateDashboard();
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('loginPassword');
+            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (username === '70498099180' && password === '1973') {
+                document.getElementById('loginContainer').classList.add('hidden');
+                document.getElementById('mainApp').classList.add('active');
+                updateDashboard();
+            } else {
+                errorDiv.textContent = 'Login ou senha incorretos. Tente novamente.';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function handlePeriodChange() {
+            currentMonth = parseInt(document.getElementById('monthSelect').value);
+            currentYear = parseInt(document.getElementById('yearSelect').value);
+            updatePeriodDisplay();
+            updateFormDates();
+            updateDashboard();
+        }
+
+        function updatePeriodDisplay() {
+            document.getElementById('periodDisplay').textContent = `${meses[currentMonth]} / ${currentYear}`;
+        }
+
+        function updateFormDates() {
+            const dateString = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
+            document.getElementById('receitaData').value = dateString;
+            document.getElementById('despesaData').value = dateString;
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('economiaData').value = today;
+        }
+
+        function changeTab(tabName) {
+            // Remover active de todos os botões e tabs
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+            // Adicionar active ao botão e tab selecionados
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // Funções de filtro
+        function filtrarPorPeriodo(dados) {
+            return dados.filter(item => {
+                const data = new Date(item.data);
+                return data.getFullYear() === currentYear && data.getMonth() === currentMonth;
+            });
+        }
+
+        // Adicionar Receita
+        function handleAddReceita(e) {
+            e.preventDefault();
+            const novaReceita = {
+                id: Date.now(),
+                data: document.getElementById('receitaData').value,
+                descricao: document.getElementById('receitaDescricao').value,
+                fonte: document.getElementById('receitaFonte').value,
+                valor: document.getElementById('receitaValor').value
+            };
+            
+            receitas.push(novaReceita);
+            localStorage.setItem('receitas', JSON.stringify(receitas));
+            
+            e.target.reset();
+            updateFormDates();
+            updateDashboard();
+        }
+
+        // Adicionar Despesa
+        function handleAddDespesa(e) {
+            e.preventDefault();
+            const novaDespesa = {
+                id: Date.now(),
+                data: document.getElementById('despesaData').value,
+                descricao: document.getElementById('despesaDescricao').value,
+                categoria: document.getElementById('despesaCategoria').value,
+                valor: document.getElementById('despesaValor').value
+            };
+            
+            despesas.push(novaDespesa);
+            localStorage.setItem('despesas', JSON.stringify(despesas));
+            
+            e.target.reset();
+            updateFormDates();
+            updateDashboard();
+        }
+
+        // Adicionar Dívida
+        function handleAddDivida(e) {
+            e.preventDefault();
+            const valorTotal = parseFloat(document.getElementById('dividaValorTotal').value);
+            const valorPago = parseFloat(document.getElementById('dividaValorPago').value || 0);
+            
+            const novaDivida = {
+                id: Date.now(),
+                descricao: document.getElementById('dividaDescricao').value,
+                valorTotal: valorTotal,
+                parcelas: document.getElementById('dividaParcelas').value,
+                valorPago: valorPago,
+                valorRestante: valorTotal - valorPago,
+                dataInicio: document.getElementById('dividaDataInicio').value
+            };
+            
+            dividas.push(novaDivida);
+            localStorage.setItem('dividas', JSON.stringify(dividas));
+            
+            e.target.reset();
+            updateDashboard();
+        }
+
+        // Adicionar Economia
+        function handleAddEconomia(e) {
+            e.preventDefault();
+            const novaEconomia = {
+                id: Date.now(),
+                data: document.getElementById('economiaData').value,
+                descricao: document.getElementById('economiaDescricao').value,
+                valor: document.getElementById('economiaValor').value
+            };
+            
+            economia.push(novaEconomia);
+            localStorage.setItem('economia', JSON.stringify(economia));
+            
+            e.target.reset();
+            document.getElementById('economiaData').value = new Date().toISOString().split('T')[0];
+            updateDashboard();
+        }
+
+        // Remover itens
+        function removerReceita(id) {
+            receitas = receitas.filter(r => r.id !== id);
+            localStorage.setItem('receitas', JSON.stringify(receitas));
+            updateDashboard();
+        }
+
+        function removerDespesa(id) {
+            despesas = despesas.filter(d => d.id !== id);
+            localStorage.setItem('despesas', JSON.stringify(despesas));
+            updateDashboard();
+        }
+
+        function removerDivida(id) {
+            dividas = dividas.filter(d => d.id !== id);
+            localStorage.setItem('dividas', JSON.stringify(dividas));
+            updateDashboard();
+        }
+
+        function removerEconomia(id) {
+            economia = economia.filter(e => e.id !== id);
+            localStorage.setItem('economia', JSON.stringify(economia));
+            updateDashboard();
+        }
+
+        // Atualizar Dashboard
+        function updateDashboard() {
+            const receitasFiltradas = filtrarPorPeriodo(receitas);
+            const despesasFiltradas = filtrarPorPeriodo(despesas);
+
+            const totalReceitas = receitasFiltradas.reduce((acc, r) => acc + parseFloat(r.valor || 0), 0);
+            const totalDespesas = despesasFiltradas.reduce((acc, d) => acc + parseFloat(d.valor || 0), 0);
+            const saldo = totalReceitas - totalDespesas;
+            const totalEconomia = economia.reduce((acc, e) => acc + parseFloat(e.valor || 0), 0);
+
+            // Atualizar cards
+            document.getElementById('totalReceitas').textContent = `R$ ${totalReceitas.toFixed(2)}`;
+            document.getElementById('totalDespesas').textContent = `R$ ${totalDespesas.toFixed(2)}`;
+            document.getElementById('saldoDisponivel').textContent = `R$ ${saldo.toFixed(2)}`;
+            document.getElementById('saldoDisponivel').style.color = saldo >= 0 ? '#06B6D4' : '#EF4444';
+            document.getElementById('saldoCard').style.borderColor = saldo >= 0 ? '#06B6D4' : '#EF4444';
+            document.getElementById('totalEconomia').textContent = `R$ ${totalEconomia.toFixed(2)}`;
+            document.getElementById('totalEconomiaGrande').textContent = `R$ ${totalEconomia.toFixed(2)}`;
+
+            // Atualizar gráficos
+            updateChartBarras(totalReceitas, totalDespesas, saldo);
+            updateChartPizza(despesasFiltradas);
+            updateChartLinha();
+            updateChartEconomia();
+
+            // Atualizar tabelas
+            updateTabelaReceitas(receitasFiltradas);
+            updateTabelaDespesas(despesasFiltradas);
+            updateTabelaHistorico(receitasFiltradas, despesasFiltradas);
+            updateTabelaDividas();
+            updateTabelaEconomia();
+        }
+
+        // Gráfico de Barras
+        function updateChartBarras(totalReceitas, totalDespesas, saldo) {
+            const ctx = document.getElementById('chartBarras').getContext('2d');
+            
+            if (chartBarras) {
+                chartBarras.destroy();
+            }
+
+            chartBarras = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Receitas', 'Despesas', 'Saldo'],
+                    datasets: [{
+                        label: 'Valores (R$)',
+                        data: [totalReceitas, totalDespesas, saldo],
+                        backgroundColor: ['#10B981', '#EF4444', saldo >= 0 ? '#06B6D4' : '#EF4444'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de Pizza
+        function updateChartPizza(despesasFiltradas) {
+            const ctx = document.getElementById('chartPizza').getContext('2d');
+            
+            if (chartPizza) {
+                chartPizza.destroy();
+            }
+
+            const categorias = {};
+            despesasFiltradas.forEach(d => {
+                const cat = d.categoria || 'Outros';
+                categorias[cat] = (categorias[cat] || 0) + parseFloat(d.valor || 0);
+            });
+
+            const labels = Object.keys(categorias);
+            const data = Object.values(categorias);
+            const colors = ['#06B6D4', '#0EA5E9', '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#EC4899', '#F43F5E'];
+
+            if (labels.length === 0) {
+                return;
+            }
+
+            chartPizza = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de Linha
+        function updateChartLinha() {
+            const ctx = document.getElementById('chartLinha').getContext('2d');
+            
+            if (chartLinha) {
+                chartLinha.destroy();
+            }
+
+            const dadosLinha = meses.map((mes, index) => {
+                const receitasMes = receitas.filter(r => {
+                    const d = new Date(r.data);
+                    return d.getFullYear() === currentYear && d.getMonth() === index;
+                }).reduce((acc, r) => acc + parseFloat(r.valor || 0), 0);
+                
+                const despesasMes = despesas.filter(d => {
+                    const date = new Date(d.data);
+                    return date.getFullYear() === currentYear && date.getMonth() === index;
+                }).reduce((acc, d) => acc + parseFloat(d.valor || 0), 0);
+                
+                return {
+                    mes: mes.substring(0, 3),
+                    receitas: receitasMes,
+                    despesas: despesasMes,
+                    saldo: receitasMes - despesasMes
+                };
+            });
+
+            chartLinha = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dadosLinha.map(d => d.mes),
+                    datasets: [
+                        {
+                            label: 'Receitas',
+                            data: dadosLinha.map(d => d.receitas),
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Despesas',
+                            data: dadosLinha.map(d => d.despesas),
+                            borderColor: '#EF4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Saldo',
+                            data: dadosLinha.map(d => d.saldo),
+                            borderColor: '#06B6D4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                            tension: 0.4,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Gráfico de Economia
+        function updateChartEconomia() {
+            if (economia.length === 0) {
+                document.getElementById('chartEconomiaContainer').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('chartEconomiaContainer').style.display = 'block';
+            const ctx = document.getElementById('chartEconomia').getContext('2d');
+            
+            if (chartEconomia) {
+                chartEconomia.destroy();
+            }
+
+            const dadosOrdenados = [...economia].sort((a, b) => new Date(a.data) - new Date(b.data));
+            const dadosEvolucao = [];
+            let total = 0;
+
+            dadosOrdenados.forEach(item => {
+                total += parseFloat(item.valor);
+                const data = new Date(item.data);
+                dadosEvolucao.push({
+                    data: data.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }),
+                    total: total
+                });
+            });
+
+            chartEconomia = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dadosEvolucao.map(d => d.data),
+                    datasets: [{
+                        label: 'Total Acumulado',
+                        data: dadosEvolucao.map(d => d.total),
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Atualizar Tabelas
+        function updateTabelaReceitas(receitasFiltradas) {
+            const tbody = document.getElementById('tabelaReceitas');
+            tbody.innerHTML = '';
+
+            if (receitasFiltradas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhuma receita cadastrada neste período</td></tr>';
+                return;
+            }
+
+            receitasFiltradas.forEach(receita => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(receita.data).toLocaleDateString('pt-BR')}</td>
+                    <td>${receita.descricao}</td>
+                    <td>${receita.fonte || '-'}</td>
+                    <td style="color: #10B981; font-weight: 600;">R$ ${parseFloat(receita.valor).toFixed(2)}</td>
+                    <td>
+                        <button class="btn-delete" onclick="removerReceita(${receita.id})">
+                            🗑️ Excluir
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTabelaDespesas(despesasFiltradas) {
+            const tbody = document.getElementById('tabelaDespesas');
+            tbody.innerHTML = '';
+
+            if (despesasFiltradas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhuma despesa cadastrada neste período</td></tr>';
+                return;
+            }
+
+            despesasFiltradas.forEach(despesa => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(despesa.data).toLocaleDateString('pt-BR')}</td>
+                    <td>${despesa.descricao}</td>
+                    <td>${despesa.categoria}</td>
+                    <td style="color: #EF4444; font-weight: 600;">R$ ${parseFloat(despesa.valor).toFixed(2)}</td>
+                    <td>
+                        <button class="btn-delete" onclick="removerDespesa(${despesa.id})">
+                            🗑️ Excluir
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTabelaHistorico(receitasFiltradas, despesasFiltradas) {
+            const tbody = document.getElementById('tabelaHistorico');
+            tbody.innerHTML = '';
+
+            const historico = [
+                ...receitasFiltradas.map(r => ({ ...r, tipo: 'receita' })),
+                ...despesasFiltradas.map(d => ({ ...d, tipo: 'despesa' }))
+            ].sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            if (historico.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhuma movimentação cadastrada neste período</td></tr>';
+                return;
+            }
+
+            historico.forEach(item => {
+                const tr = document.createElement('tr');
+                const icoTipo = item.tipo === 'receita' ? '💰 Receita' : '💳 Despesa';
+                const badgeClass = item.tipo === 'receita' ? 'badge-receita' : 'badge-despesa';
+                const valorCor = item.tipo === 'receita' ? '#10B981' : '#EF4444';
+                const sinal = item.tipo === 'receita' ? '+' : '-';
+                
+                tr.innerHTML = `
+                    <td>${new Date(item.data).toLocaleDateString('pt-BR')}</td>
+                    <td><span class="badge ${badgeClass}">${icoTipo}</span></td>
+                    <td>${item.descricao}</td>
+                    <td>${item.categoria || item.fonte || '-'}</td>
+                    <td style="color: ${valorCor}; font-weight: 600;">${sinal} R$ ${parseFloat(item.valor).toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTabelaDividas() {
+            const tbody = document.getElementById('tabelaDividas');
+            tbody.innerHTML = '';
+
+            if (dividas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhuma dívida cadastrada</td></tr>';
+                return;
+            }
+
+            dividas.forEach(divida => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${divida.descricao}</td>
+                    <td>R$ ${parseFloat(divida.valorTotal).toFixed(2)}</td>
+                    <td>${divida.parcelas || '-'}</td>
+                    <td style="color: #10B981;">R$ ${parseFloat(divida.valorPago || 0).toFixed(2)}</td>
+                    <td style="color: #EF4444; font-weight: 600;">R$ ${divida.valorRestante.toFixed(2)}</td>
+                    <td>${divida.dataInicio ? new Date(divida.dataInicio).toLocaleDateString('pt-BR') : '-'}</td>
+                    <td>
+                        <button class="btn-delete" onclick="removerDivida(${divida.id})">
+                            🗑️ Excluir
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTabelaEconomia() {
+            const tbody = document.getElementById('tabelaEconomia');
+            tbody.innerHTML = '';
+
+            if (economia.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum valor economizado cadastrado</td></tr>';
+                return;
+            }
+
+            const economiaOrdenada = [...economia].sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            economiaOrdenada.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(item.data).toLocaleDateString('pt-BR')}</td>
+                    <td>${item.descricao}</td>
+                    <td style="color: #8B5CF6; font-weight: 600;">R$ ${parseFloat(item.valor).toFixed(2)}</td>
+                    <td>
+                        <button class="btn-delete" onclick="removerEconomia(${item.id})">
+                            🗑️ Excluir
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
